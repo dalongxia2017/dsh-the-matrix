@@ -5,6 +5,7 @@
 // component only orchestrates and never mutates host state.
 import { useEffect, useRef, useState } from 'react'
 import { describeActivity, type ActivityToolResult } from '../shared/activity.ts'
+import { deriveCompletionVisibility } from '../shared/completion.ts'
 import { MOTION } from '../shared/motion.ts'
 import { rainTextDelta, collectRainSources } from '../shared/rainSources.ts'
 import { deriveMode } from '../shared/state.ts'
@@ -12,7 +13,7 @@ import { RAIN_STREAMS, type MatrixMode, type RainStream } from '../shared/types.
 import type { ConfigFormLike } from './config/configForm.ts'
 import { ActivityFx } from './components/ActivityFx.tsx'
 import { ActivityStatus } from './components/ActivityStatus.tsx'
-import { CompletionPanel } from './components/CompletionPanel.tsx'
+import { CompletionPanel, CompletionReopen } from './components/CompletionPanel.tsx'
 import { ErrorBanner } from './components/ErrorBanner.tsx'
 import { RainStage } from './components/RainStage.tsx'
 import { ReviewPanel } from './components/ReviewPanel.tsx'
@@ -107,10 +108,13 @@ export function MatrixView(props: MatrixViewProps) {
   })
   const presentation = describeActivity(activity, toolFlash ?? undefined, t)
   const showActivity = (mode === 'idle' || mode === 'active') && presentation !== undefined
-  const completionOpen = mode === 'idle'
-    && liveCompletion !== undefined
-    && model.completion?.id === liveCompletion.id
-    && dismissedCompletionId !== liveCompletion.id
+  const completionView = deriveCompletionVisibility({
+    mode,
+    current: model.completion,
+    live: liveCompletion,
+    dismissedId: dismissedCompletionId,
+  })
+  const completionOpen = completionView.open
 
   // Latest values for the driver constructor without re-creating the driver on every change.
   const latestRef = useRef({ config, mode })
@@ -365,6 +369,9 @@ export function MatrixView(props: MatrixViewProps) {
             onDismiss={() => setDismissedErrorId(activeError.id)}
           />
         )
+        : null}
+      {completionView.reopenable
+        ? <CompletionReopen t={t} onReopen={() => setDismissedCompletionId(null)} />
         : null}
       <CompletionPanel
         key={sessionId ?? 'none'}

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { selectCompletion } from '../../src/shared/completion.ts'
+import { deriveCompletionVisibility, selectCompletion } from '../../src/shared/completion.ts'
 import type { RawChatNode, RawNodeLookup } from '../../src/shared/types.ts'
 
 function lookup(nodes: Record<string, RawChatNode>): RawNodeLookup {
@@ -111,4 +111,48 @@ test('selectCompletion ignores hidden nodes and tolerates missing or malformed s
   assert.equal(selectCompletion([], get), undefined)
   const malformed: RawChatNode = { kind: 'assistant-step', visibility: 'visible', data: { status: 'settled', blocks: 'not-an-array' } }
   assert.equal(selectCompletion(['bad'], lookup({ bad: malformed })), undefined)
+})
+
+test('deriveCompletionVisibility turns a dismissed live result into a manual reopen trigger', () => {
+  const done = { id: 'assistant:a2', text: 'final' }
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'idle', current: done, live: done, dismissedId: null }), {
+    open: true,
+    reopenable: false,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'idle', current: done, live: done, dismissedId: done.id }), {
+    open: false,
+    reopenable: true,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'idle', current: done, live: done, dismissedId: 'assistant:older' }), {
+    open: true,
+    reopenable: false,
+  })
+})
+
+test('deriveCompletionVisibility hides dialog and trigger outside idle or for a stale live result', () => {
+  const done = { id: 'assistant:a2', text: 'final' }
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'active', current: done, live: done, dismissedId: null }), {
+    open: false,
+    reopenable: false,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'review', current: done, live: done, dismissedId: done.id }), {
+    open: false,
+    reopenable: false,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'error', current: done, live: done, dismissedId: done.id }), {
+    open: false,
+    reopenable: false,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'idle', current: done, live: done, dismissedId: done.id }), {
+    open: false,
+    reopenable: true,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'idle', current: done, dismissedId: done.id }), {
+    open: false,
+    reopenable: false,
+  })
+  assert.deepEqual(deriveCompletionVisibility({ mode: 'idle', current: { id: 'assistant:a3', text: 'new' }, live: done, dismissedId: done.id }), {
+    open: false,
+    reopenable: false,
+  })
 })

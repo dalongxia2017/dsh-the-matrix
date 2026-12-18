@@ -17,6 +17,11 @@ export interface CompletionPanelProps {
   readonly onDismiss: () => void
 }
 
+export interface CompletionReopenProps {
+  readonly t: Translate
+  readonly onReopen: () => void
+}
+
 function CompletionSigil() {
   return (
     <svg viewBox="0 0 52 52" width="48" height="48" aria-hidden="true" focusable="false">
@@ -55,6 +60,14 @@ function DismissGlyph() {
   return (
     <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false">
       <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ReopenGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -185,5 +198,24 @@ export function CompletionPanel({ open, completion, t, onDismiss }: CompletionPa
         </footer>
       </section>
     </div>
+  )
+}
+
+// A quiet stage-resident affordance shown only after the live result was dismissed. It is not
+// an auto-popup: nothing reopens until the user explicitly activates this button.
+export function CompletionReopen({ t, onReopen }: CompletionReopenProps) {
+  return (
+    <button
+      type="button"
+      className="tm-completion-reopen"
+      onClick={onReopen}
+      title={t('completion.reopen')}
+      aria-haspopup="dialog"
+      data-tm-completion-reopen=""
+    >
+      <span className="tm-completion-reopen-sigil" aria-hidden="true"><CompletionSigil /></span>
+      <span className="tm-completion-reopen-label">{t('completion.reopen')}</span>
+      <span className="tm-completion-reopen-arrow" aria-hidden="true"><ReopenGlyph /></span>
+    </button>
   )
 }

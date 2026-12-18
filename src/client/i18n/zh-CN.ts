@@ -120,6 +120,7 @@ const zhCN: Readonly<Record<string, string>> = {
   'completion.copied': '已复制',
   'completion.copyFailed': '复制失败',
   'completion.dismiss': '收起',
+  'completion.reopen': '查看结果',
   'completion.resultLabel': '返回的文本内容',
   'completion.announce': '回复已完成，最终结果已展示。',
 }

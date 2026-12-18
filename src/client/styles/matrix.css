@@ -1760,3 +1760,168 @@
   opacity: 0.55;
   transform: none;
 }
+
+/* A dismissed live result leaves one quiet stage-resident trigger at the upper right.
+   It sits under the completion dialog layer so the backdrop fade reveals it smoothly. */
+.tm-root .tm-completion-reopen {
+  position: absolute;
+  top: 20px;
+  right: clamp(16px, 2.4vw, 28px);
+  z-index: 18;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 11px 0 7px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tm-accent) 46%, rgba(255, 255, 255, 0.14));
+  border-radius: 13px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 46%),
+    linear-gradient(135deg, color-mix(in srgb, var(--tm-accent) 16%, rgba(5, 14, 18, 0.95)) 0%, rgba(3, 9, 13, 0.965) 66%);
+  color: var(--tm-panel-text);
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.035) inset,
+    0 16px 38px -16px rgba(0, 0, 0, 0.9),
+    0 0 36px -16px color-mix(in srgb, var(--tm-accent) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  animation: tm-completion-reopen-in 360ms var(--tm-ease-enter) both;
+  transition:
+    border-color 180ms var(--tm-ease-standard),
+    box-shadow 180ms var(--tm-ease-standard),
+    filter 180ms var(--tm-ease-standard);
+}
+
+.tm-root .tm-completion-reopen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 12%, color-mix(in srgb, var(--tm-rain-head) 12%, transparent) 46%, transparent 70%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tm-root .tm-completion-reopen:hover {
+  border-color: color-mix(in srgb, var(--tm-accent) 70%, rgba(255, 255, 255, 0.18));
+  filter: brightness(1.08);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 18px 42px -14px rgba(0, 0, 0, 0.9),
+    0 0 46px -14px color-mix(in srgb, var(--tm-accent) 86%, transparent);
+}
+
+.tm-root .tm-completion-reopen:active {
+  filter: brightness(0.96);
+}
+
+.tm-root .tm-completion-reopen:focus-visible {
+  outline: 2px solid var(--tm-accent);
+  outline-offset: 3px;
+}
+
+.tm-root .tm-completion-reopen-sigil {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--tm-accent) 34%, transparent);
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--tm-accent) 30%, transparent), color-mix(in srgb, var(--tm-accent) 7%, transparent));
+  color: var(--tm-rain-head);
+  box-shadow:
+    0 0 20px -8px color-mix(in srgb, var(--tm-accent) 76%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  pointer-events: none;
+}
+
+.tm-root .tm-completion-reopen-sigil svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.tm-root .tm-completion-reopen-label {
+  color: var(--tm-panel-text);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.055em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.tm-root .tm-completion-reopen-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid color-mix(in srgb, var(--tm-accent) 26%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tm-accent) 10%, transparent);
+  color: var(--tm-accent);
+  pointer-events: none;
+  transition:
+    transform 200ms var(--tm-ease-settle),
+    color 180ms var(--tm-ease-standard),
+    background-color 180ms var(--tm-ease-standard);
+}
+
+.tm-root .tm-completion-reopen:hover .tm-completion-reopen-arrow {
+  color: var(--tm-rain-head);
+  background: color-mix(in srgb, var(--tm-accent) 22%, transparent);
+  transform: translate(1px, -1px);
+}
+
+@keyframes tm-completion-reopen-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .tm-root .tm-completion-reopen {
+    top: 12px;
+    right: 12px;
+    gap: 8px;
+    height: 42px;
+    padding: 0 9px 0 5px;
+    border-radius: 12px;
+  }
+
+  .tm-root .tm-completion-reopen-sigil {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .tm-root .tm-completion-reopen-label {
+    font-size: 12.5px;
+  }
+}
+
+.tm-root.tm-reduced .tm-completion-reopen {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.tm-root.tm-reduced .tm-completion-reopen-arrow {
+  transition: none;
+}

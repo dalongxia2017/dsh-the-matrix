@@ -120,6 +120,7 @@ const enUS: Readonly<Record<string, string>> = {
   'completion.copied': 'Copied',
   'completion.copyFailed': 'Copy failed',
   'completion.dismiss': 'Dismiss',
+  'completion.reopen': 'View result',
   'completion.resultLabel': 'Returned text',
   'completion.announce': 'Response complete. The final result is shown.',
 }
