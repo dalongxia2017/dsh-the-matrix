@@ -12,6 +12,7 @@ import { RAIN_STREAMS, type MatrixMode, type RainStream } from '../shared/types.
 import type { ConfigFormLike } from './config/configForm.ts'
 import { ActivityFx } from './components/ActivityFx.tsx'
 import { ActivityStatus } from './components/ActivityStatus.tsx'
+import { CompletionPanel } from './components/CompletionPanel.tsx'
 import { ErrorBanner } from './components/ErrorBanner.tsx'
 import { RainStage } from './components/RainStage.tsx'
 import { ReviewPanel } from './components/ReviewPanel.tsx'
@@ -84,6 +85,8 @@ export function MatrixView(props: MatrixViewProps) {
   const driverRef = useRef<RainDriver | null>(null)
   const [flashKey, setFlashKey] = useState(0)
   const [dismissedErrorId, setDismissedErrorId] = useState<string | null>(null)
+  const [liveCompletion, setLiveCompletion] = useState<typeof model.completion>(undefined)
+  const [dismissedCompletionId, setDismissedCompletionId] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
   const feedRef = useRef<TextFeedState>({ session: undefined, primed: false, texts: new Map() })
   const [toolFlash, setToolFlash] = useState<ActivityToolResult | null>(null)
@@ -104,6 +107,10 @@ export function MatrixView(props: MatrixViewProps) {
   })
   const presentation = describeActivity(activity, toolFlash ?? undefined, t)
   const showActivity = (mode === 'idle' || mode === 'active') && presentation !== undefined
+  const completionOpen = mode === 'idle'
+    && liveCompletion !== undefined
+    && model.completion?.id === liveCompletion.id
+    && dismissedCompletionId !== liveCompletion.id
 
   // Latest values for the driver constructor without re-creating the driver on every change.
   const latestRef = useRef({ config, mode })
@@ -168,9 +175,47 @@ export function MatrixView(props: MatrixViewProps) {
 
   useEffect(() => {
     setDismissedErrorId(null)
+    setDismissedCompletionId(null)
     setAnnounce('')
     prevReviewIdsRef.current = null
   }, [sessionId])
+
+  // A completion overlay belongs to a reply that finishes while this view is showing. The first
+  // render of a session only records its baseline, so an already-settled historical answer never
+  // pops up on mount or when switching back. A new reply clears the dismissal automatically.
+  const completionTrackRef = useRef<{
+    session: string | undefined
+    primed: boolean
+    seenId: string | undefined
+  }>({ session: undefined, primed: false, seenId: undefined })
+  useEffect(() => {
+    const current = model.completion
+    const slot = completionTrackRef.current
+    if (!slot.primed || slot.session !== sessionId) {
+      slot.primed = true
+      slot.session = sessionId
+      slot.seenId = current?.id
+      setLiveCompletion(undefined)
+      setDismissedCompletionId(null)
+      return
+    }
+    if (slot.seenId === current?.id) return
+    slot.seenId = current?.id
+    setDismissedCompletionId(null)
+    setLiveCompletion(current)
+  }, [model.completion, sessionId])
+
+  // A reply that stalls on a review or ends in an error is not a successful completion: never
+  // surface it later if the user dismisses the error and the stage returns to idle.
+  useEffect(() => {
+    if (mode !== 'review' && mode !== 'error') return
+    setDismissedCompletionId(model.completion?.id ?? null)
+  }, [mode, model.completion?.id])
+
+  useEffect(() => {
+    if (!completionOpen) return
+    setAnnounce(t('completion.announce'))
+  }, [completionOpen, liveCompletion?.id, t])
 
   // A finished tool call gets a short "tool finished / failed" pill. The first render of a
   // session only records the baseline, so historical tool results never flash on mount.
@@ -321,6 +366,16 @@ export function MatrixView(props: MatrixViewProps) {
           />
         )
         : null}
+      <CompletionPanel
+        key={sessionId ?? 'none'}
+        open={completionOpen}
+        completion={liveCompletion}
+        t={t}
+        onDismiss={() => {
+          if (liveCompletion !== undefined) setDismissedCompletionId(liveCompletion.id)
+          setAnnounce('')
+        }}
+      />
       <ReviewPanel open={reviewItems.length > 0} items={reviewItems} presentation={config.review.presentation} t={t} />
       <div className="tm-sr" aria-live="polite" aria-atomic="true">{announce}</div>
     </div>

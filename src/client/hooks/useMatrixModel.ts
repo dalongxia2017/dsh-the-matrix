@@ -3,6 +3,7 @@
 // pending questions from the host `userQuestions` projection, and transcript rows from `useChat`.
 import { useMemo } from 'react'
 import { deriveActivity, type ActivityState } from '../../shared/activity.ts'
+import { selectCompletion, type CompletionResult } from '../../shared/completion.ts'
 import { normalizeConfig, type MatrixConfig } from '../../shared/config.ts'
 import { MATRIX_PROJECTION_KEY } from '../../shared/protocol.ts'
 import { isStreaming, scanErrors, selectEntries } from '../../shared/selectors.ts'
@@ -85,6 +86,7 @@ export interface MatrixModelResult {
   readonly error?: ErrorIncident
   readonly retry?: RetryInfo
   readonly reviewItems: readonly ReviewItem[]
+  readonly completion?: CompletionResult
   readonly mode: MatrixMode
   readonly config: MatrixConfig
   readonly getNode: (key: string) => RawChatNode | undefined
@@ -128,6 +130,7 @@ export function useMatrixModel(deps: MatrixModelDeps): MatrixModelResult {
     sessionRunning: session.running === true,
     ...(scan.retry !== undefined ? { retry: scan.retry } : {}),
   }), [order, getNode, session.running, scan.retry, chat])
+  const completion = useMemo(() => selectCompletion(order, getNode), [order, getNode, chat])
   const mode = deriveMode({
     hasPendingReviews: reviewItems.length > 0,
     hasActiveError: scan.activeError !== undefined,
@@ -144,6 +147,7 @@ export function useMatrixModel(deps: MatrixModelDeps): MatrixModelResult {
     ...(scan.activeError !== undefined ? { error: scan.activeError } : {}),
     ...(scan.retry !== undefined ? { retry: scan.retry } : {}),
     reviewItems,
+    ...(completion !== undefined ? { completion } : {}),
     mode,
     config,
     getNode,

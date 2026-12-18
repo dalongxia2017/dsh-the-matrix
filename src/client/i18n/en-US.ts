@@ -114,6 +114,14 @@ const enUS: Readonly<Record<string, string>> = {
   'config.numberInput': 'Numeric value for {label}',
   'config.rangeInput': 'Slider for {label}',
   'config.footerHint': 'Tip: these settings only change the look. Open The Matrix tab while it is running to see them live.',
+  'completion.kicker': 'TRANSMISSION COMPLETE',
+  'completion.title': 'Final result',
+  'completion.copy': 'Copy text',
+  'completion.copied': 'Copied',
+  'completion.copyFailed': 'Copy failed',
+  'completion.dismiss': 'Dismiss',
+  'completion.resultLabel': 'Returned text',
+  'completion.announce': 'Response complete. The final result is shown.',
 }
 
 export default enUS

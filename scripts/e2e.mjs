@@ -108,7 +108,7 @@ check('client bundle wrapper', () => {
   assert(code.includes('factory(require)'), 'client bundle factory wrapper missing')
   assert(code.trimEnd().endsWith('return module.exports; }, });'), 'client bundle footer mismatch')
   assert(!code.includes('@deepseek-ai/dsh-client-ui-conversation"'), 'client bundle must not import host client packages')
-  for (const needle of ['data-tm-root', 'data-conversation-composer-overlay', 'data-tm-rain', 'data-tm-panel', 'data-tm-error', 'tm-config', 'plugins.row.config', 'dsh-the-matrix#dsh-the-matrix']) {
+  for (const needle of ['data-tm-root', 'data-conversation-composer-overlay', 'data-tm-rain', 'data-tm-panel', 'data-tm-error', 'data-tm-completion', 'data-tm-completion-body', 'completion.announce', 'tm-config', 'plugins.row.config', 'dsh-the-matrix#dsh-the-matrix']) {
     assert(code.includes(needle), `client bundle missing marker ${needle}`)
   }
 })
@@ -134,6 +134,7 @@ check('documentation and assets', () => {
   assert(agents.includes('data-conversation-composer-overlay'), 'agents.md must document the composer overlay contract')
   const detail = read('docs/DETAIL.md')
   assert(detail.includes('待审核') && detail.includes('报错'), 'docs/DETAIL.md must describe the four semantic states')
+  assert(detail.includes('完成结果') && detail.includes('CompletionPanel'), 'docs/DETAIL.md must describe the completion overlay')
 })
 
 check('workspace hygiene', () => {
@@ -160,6 +161,7 @@ for (const item of [
   'Rain glyphs are characters from the LLM output (not katakana); with no LLM output yet the canvas stays blank.',
   'Review state: a real pending approval / user question turns the stage yellow and shows the read-only panel.',
   'Error state: a real terminal turn failure turns the stage red and shows the error card with collapsible details.',
+  'Completion overlay: when a reply finishes live in The Matrix, a dark-glass sci-fi panel appears inside the stage showing only the final returned text; Copy text, Dismiss, backdrop click and Escape work, and restarting the page does not replay an old result.',
   'Transitions between states animate without hard cuts; reduced motion falls back to a static frame.',
   'Plugins page -> The Matrix row shows a Configure control and a configuration page with rain size/speed/density/glow, four state colours and laser-grid amplitude/speed/spacing controls.',
   'Saving a configuration edit persists it in the profile patch and updates the running The Matrix view live (no reload); Discard and Restore defaults behave as labelled.',

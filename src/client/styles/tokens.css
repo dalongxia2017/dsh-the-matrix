@@ -44,6 +44,10 @@
   --tm-panel-enter-delay: 100ms;
   --tm-panel-exit-ms: 180ms;
   --tm-backdrop-ms: 180ms;
+  --tm-completion-enter-ms: 480ms;
+  --tm-completion-exit-ms: 220ms;
+  --tm-completion-copy-flash-ms: 1800ms;
+  --tm-completion-sweep-ms: 5200ms;
   --tm-card-enter-ms: 260ms;
   --tm-card-exit-ms: 220ms;
   --tm-card-offset: 6px;

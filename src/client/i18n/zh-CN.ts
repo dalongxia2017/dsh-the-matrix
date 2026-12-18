@@ -114,6 +114,14 @@ const zhCN: Readonly<Record<string, string>> = {
   'config.numberInput': '{label}的数值',
   'config.rangeInput': '{label}的滑杆',
   'config.footerHint': '提示：修改只影响外观表现；运行中打开 The Matrix 标签页即可看到新设置。',
+  'completion.kicker': 'TRANSMISSION COMPLETE',
+  'completion.title': '最终结果',
+  'completion.copy': '复制文本',
+  'completion.copied': '已复制',
+  'completion.copyFailed': '复制失败',
+  'completion.dismiss': '收起',
+  'completion.resultLabel': '返回的文本内容',
+  'completion.announce': '回复已完成，最终结果已展示。',
 }
 
 export default zhCN
