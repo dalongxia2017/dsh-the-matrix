@@ -1,0 +1,58 @@
+/*
+ * Design tokens for the TheMatrix conversation view.
+ * Everything is scoped to .tm-root so the host shell is never affected.
+ * The rain driver overwrites the palette custom properties (--tm-bg-a … --tm-mask) inline on the
+ * root while a state transition is in flight; the values here are the idle-mode (green) defaults
+ * used for the very first paint. The driver then keeps the variables in sync with the live mode.
+ */
+.tm-root {
+  --tm-bg-a: #020d08;
+  --tm-bg-b: #062015;
+  --tm-glow: rgba(34, 197, 94, 0.2);
+  --tm-grid: rgba(110, 231, 183, 0.07);
+  --tm-rain-deep: #0b5a3a;
+  --tm-rain-mid: #10b981;
+  --tm-rain-bright: #34d399;
+  --tm-rain-head: #d1fae5;
+  --tm-text: #eafff4;
+  --tm-text-dim: #a7d9c0;
+  --tm-hud: #6ee7b7;
+  --tm-accent: #34d399;
+  --tm-code-bg: rgba(3, 22, 15, 0.84);
+  --tm-panel-bg: rgba(6, 28, 19, 0.94);
+  --tm-panel-border: rgba(110, 231, 183, 0.45);
+  --tm-panel-text: #eafff4;
+  --tm-mask: rgba(16, 185, 129, 0);
+
+  --tm-font-rain: "JetBrains Mono", "Cascadia Mono", Consolas, "Microsoft YaHei UI", "Noto Sans Mono CJK SC", monospace;
+  --tm-font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Microsoft YaHei UI", "Noto Sans Mono CJK SC", monospace;
+  --tm-font-body: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+
+  /* Motion curves (must mirror EASE in src/shared/motion.ts). */
+  --tm-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --tm-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --tm-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --tm-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Durations (must mirror MOTION in src/shared/motion.ts). */
+  --tm-mount-ms: 240ms;
+  --tm-line-enter-ms: 480ms;
+  --tm-line-enter-max-ms: 560ms;
+  --tm-line-enter-offset: 18px;
+  --tm-char-in-ms: 240ms;
+  --tm-panel-enter-ms: 320ms;
+  --tm-panel-enter-delay: 100ms;
+  --tm-panel-exit-ms: 180ms;
+  --tm-backdrop-ms: 180ms;
+  --tm-card-enter-ms: 260ms;
+  --tm-card-exit-ms: 220ms;
+  --tm-card-offset: 6px;
+  --tm-flash-ms: 90ms;
+  --tm-activity-flash-ms: 1600ms;
+  --tm-activity-breathe-ms: 2600ms;
+  --tm-activity-retry-ms: 1800ms;
+  --tm-activity-scan-ms: 3600ms;
+  --tm-text-color-ms: 160ms;
+  --tm-bottom-fade: 80px;
+  --tm-state-flash-alpha: 0.12;
+}

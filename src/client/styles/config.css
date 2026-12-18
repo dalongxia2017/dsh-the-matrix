@@ -1,0 +1,541 @@
+/*
+ * Styles for the TheMatrix plugin configuration page (rendered inside DSH's Plugins page).
+ * Scoped to `.tm-config*` / `.tm-config-summary` only; colours are mixed from `currentColor`
+ * so the page follows the host's light or dark theme without touching host selectors.
+ */
+.tm-config {
+  --tm-config-accent: #10b981;
+  --tm-config-accent-strong: #059669;
+  --tm-config-line: color-mix(in srgb, currentColor 14%, transparent);
+  --tm-config-line-strong: color-mix(in srgb, currentColor 24%, transparent);
+  --tm-config-surface: color-mix(in srgb, currentColor 4%, transparent);
+  --tm-config-surface-raised: color-mix(in srgb, currentColor 8%, transparent);
+  --tm-config-muted: color-mix(in srgb, currentColor 64%, transparent);
+  --tm-config-error: color-mix(in srgb, #ef4444 88%, currentColor);
+  --tm-config-warning: color-mix(in srgb, #f59e0b 88%, currentColor);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 880px;
+  margin: 6px 0 4px;
+  color: inherit;
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.tm-config *,
+.tm-config *::before,
+.tm-config *::after {
+  box-sizing: border-box;
+}
+
+.tm-config-summary {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.55;
+  opacity: 0.86;
+}
+
+.tm-config-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-config-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.tm-config-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  color: inherit;
+}
+
+.tm-config-lang {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--tm-config-line);
+  border-radius: 9px;
+  background: var(--tm-config-surface);
+}
+
+.tm-config-lang-button {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tm-config-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.tm-config-lang-button:hover {
+  color: inherit;
+}
+
+.tm-config-lang-button:focus-visible {
+  outline: 2px solid var(--tm-config-accent);
+  outline-offset: 2px;
+}
+
+.tm-config-lang-button--active {
+  border-color: var(--tm-config-line-strong);
+  background: var(--tm-config-surface-raised);
+  color: inherit;
+}
+
+.tm-config-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--tm-config-muted);
+}
+
+.tm-config-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--tm-config-line);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tm-config-accent) 6%, transparent), transparent 52%),
+    var(--tm-config-surface);
+}
+
+.tm-config-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tm-config-card-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: inherit;
+}
+
+.tm-config-card-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tm-config-muted);
+}
+
+.tm-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.tm-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tm-config-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tm-config-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  cursor: default;
+}
+
+.tm-config-bounds {
+  flex: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tm-config-muted);
+  opacity: 0.9;
+}
+
+.tm-config-number-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.tm-config-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tm-config-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tm-config-accent) 82%, transparent), color-mix(in srgb, currentColor 16%, transparent));
+}
+
+.tm-config-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: none;
+  border-radius: 50%;
+  background: var(--tm-config-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-config-accent) 20%, transparent);
+  cursor: pointer;
+  transition: box-shadow 140ms ease, transform 140ms ease;
+}
+
+.tm-config-range:hover:not(:disabled)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tm-config-accent) 24%, transparent);
+}
+
+.tm-config-range:focus-visible {
+  outline: none;
+}
+
+.tm-config-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tm-config-accent) 38%, transparent);
+}
+
+.tm-config-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tm-config-number {
+  flex: none;
+  width: 68px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--tm-config-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tm-config-number:hover:not(:disabled),
+.tm-config-hex:hover:not(:disabled),
+.tm-config-select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tm-config-accent) 55%, var(--tm-config-line-strong));
+}
+
+.tm-config-number:focus-visible,
+.tm-config-hex:focus-visible,
+.tm-config-select:focus-visible,
+.tm-config-picker:focus-visible {
+  outline: none;
+  border-color: var(--tm-config-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-config-accent) 24%, transparent);
+}
+
+.tm-config-number:disabled,
+.tm-config-hex:disabled,
+.tm-config-select:disabled,
+.tm-config-picker:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tm-config-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--tm-config-muted);
+}
+
+.tm-config-error {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--tm-config-error);
+}
+
+.tm-config-field--invalid .tm-config-number,
+.tm-config-color--invalid .tm-config-hex {
+  border-color: var(--tm-config-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-config-error) 16%, transparent);
+}
+
+.tm-config-select {
+  width: 100%;
+  max-width: 236px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--tm-config-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tm-config-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(236px, 1fr));
+  gap: 10px 24px;
+}
+
+.tm-config-color {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 11px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+
+.tm-config-color--invalid {
+  border-color: color-mix(in srgb, var(--tm-config-error) 55%, transparent);
+}
+
+.tm-config-color-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-config-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.tm-config-dot--idle { background: #10b981; }
+.tm-config-dot--active { background: #1e90ff; }
+.tm-config-dot--review { background: #eab308; }
+.tm-config-dot--error { background: #e0243d; }
+
+.tm-config-color-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-config-picker {
+  flex: none;
+  width: 40px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--tm-config-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tm-config-picker::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+
+.tm-config-picker::-webkit-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+.tm-config-hex {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--tm-config-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tm-config-hex::placeholder {
+  color: var(--tm-config-muted);
+  text-transform: none;
+}
+
+.tm-config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 2px;
+}
+
+.tm-config-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-config-button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 15px;
+  border: 1px solid var(--tm-config-line-strong);
+  border-radius: 9px;
+  background: var(--tm-config-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease, opacity 140ms ease;
+}
+
+.tm-config-button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tm-config-accent) 60%, var(--tm-config-line-strong));
+  background: color-mix(in srgb, var(--tm-config-accent) 10%, var(--tm-config-surface-raised));
+}
+
+.tm-config-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tm-config-button:focus-visible {
+  outline: 2px solid var(--tm-config-accent);
+  outline-offset: 2px;
+}
+
+.tm-config-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.tm-config-button--primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #10b981, #059669);
+  color: #02140c;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.tm-config-button--primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: linear-gradient(180deg, #17c78d, #06a878);
+}
+
+.tm-config-state {
+  flex: 1 1 auto;
+  min-width: 150px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--tm-config-muted);
+  text-align: right;
+}
+
+.tm-config-banner {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--tm-config-line);
+  border-radius: 10px;
+  background: var(--tm-config-surface);
+  color: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.tm-config-banner--muted {
+  color: var(--tm-config-muted);
+}
+
+.tm-config-banner--warning {
+  border-color: color-mix(in srgb, var(--tm-config-warning) 48%, transparent);
+  background: color-mix(in srgb, var(--tm-config-warning) 10%, transparent);
+}
+
+.tm-config-banner--error {
+  border-color: color-mix(in srgb, var(--tm-config-error) 48%, transparent);
+  background: color-mix(in srgb, var(--tm-config-error) 10%, transparent);
+}
+
+.tm-config-footer-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--tm-config-muted);
+  opacity: 0.9;
+}
+
+@media (max-width: 520px) {
+  .tm-config-card {
+    padding: 14px 13px 15px;
+  }
+
+  .tm-config-state {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-config-range::-webkit-slider-thumb,
+  .tm-config-number,
+  .tm-config-hex,
+  .tm-config-select,
+  .tm-config-picker,
+  .tm-config-button,
+  .tm-config-lang-button {
+    transition: none;
+  }
+
+  .tm-config-button:active:not(:disabled) {
+    transform: none;
+  }
+}

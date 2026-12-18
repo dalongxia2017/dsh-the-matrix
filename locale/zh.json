@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "The Matrix · 矩阵雨幕",
+    "description": "以代码雨幕呈现 DeepSeek Harness 的 AI 输出：空闲或已完成时呈绿色，对话或思考中呈蓝色，待审核时呈黄色并弹出审核面板，报错时呈红色并展示错误卡片；雨幕与激光网格外观可在插件页的配置中实时调整。",
+    "detail": "docs/DETAIL.md"
+  }
+}

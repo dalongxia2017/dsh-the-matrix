@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "The Matrix",
+    "description": "Presents DeepSeek Harness AI output as a code-rain view: green when idle or done, blue while working, yellow for pending reviews and red for terminal errors. Its appearance can be tuned live from the plugin's configuration page.",
+    "detail": "docs/DETAIL.md"
+  }
+}

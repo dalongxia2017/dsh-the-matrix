@@ -1,0 +1,34 @@
+# Dependencies and package-manager caches (recreated by pnpm install)
+node_modules/
+.pnpm-store/
+.npm-cache/
+.yarn/
+
+# Package / test intermediates. lib/ is the shipped plugin runtime and stays tracked.
+*.tgz
+*.tsbuildinfo
+coverage/
+.cache/
+
+# Local diagnostics, logs and temporary files
+.probe/
+.trace/
+*.log
+pnpm-debug.log*
+*.tmp
+*.bak
+*.orig
+~$*
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Editors and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
