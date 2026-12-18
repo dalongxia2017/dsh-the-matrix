@@ -5,7 +5,7 @@
 // component only orchestrates and never mutates host state.
 import { useEffect, useRef, useState } from 'react'
 import { describeActivity, type ActivityToolResult } from '../shared/activity.ts'
-import { deriveCompletionVisibility } from '../shared/completion.ts'
+import { createCompletionLedger, deriveCompletionVisibility } from '../shared/completion.ts'
 import { MOTION } from '../shared/motion.ts'
 import { rainTextDelta, collectRainSources } from '../shared/rainSources.ts'
 import { deriveMode } from '../shared/state.ts'
@@ -51,6 +51,11 @@ interface RainLedger {
 // rained again and unfinished rain resumes where it stopped. A page reload starts afresh.
 const rainLedgers = new Map<string, RainLedger>()
 const MAX_RAIN_LEDGERS = 8
+
+// The latest completed result per session, including whether it was dismissed. Like the rain
+// ledger it is memory-only and survives view/session switches within this page load, so coming
+// back to a session restores the same final text (open dialog, or just its reopen trigger).
+const completionLedger = createCompletionLedger()
 
 function ledgerKey(sessionId: string | undefined): string {
   return sessionId ?? 'none'
@@ -185,8 +190,10 @@ export function MatrixView(props: MatrixViewProps) {
   }, [sessionId])
 
   // A completion overlay belongs to a reply that finishes while this view is showing. The first
-  // render of a session only records its baseline, so an already-settled historical answer never
-  // pops up on mount or when switching back. A new reply clears the dismissal automatically.
+  // render of a session records its baseline and restores only a matching snapshot captured from
+  // a previous live completion, so historical answers never pop up on a fresh page load, but
+  // switching to another view/session and back brings the same final result (or its trigger)
+  // back. A new reply replaces the snapshot and clears the dismissal automatically.
   const completionTrackRef = useRef<{
     session: string | undefined
     primed: boolean
@@ -199,12 +206,27 @@ export function MatrixView(props: MatrixViewProps) {
       slot.primed = true
       slot.session = sessionId
       slot.seenId = current?.id
-      setLiveCompletion(undefined)
-      setDismissedCompletionId(null)
+      const saved = completionLedger.load(sessionId)
+      if (saved !== undefined && current?.id === saved.result.id) {
+        setLiveCompletion(saved.result)
+        setDismissedCompletionId(saved.dismissed ? saved.result.id : null)
+      } else {
+        setLiveCompletion(undefined)
+        setDismissedCompletionId(null)
+      }
       return
     }
     if (slot.seenId === current?.id) return
     slot.seenId = current?.id
+    if (current === undefined) {
+      // A new turn (or a retry) supersedes the previous result: drop it instead of restoring
+      // stale text the next time this session is shown.
+      completionLedger.clear(sessionId)
+      setLiveCompletion(undefined)
+      setDismissedCompletionId(null)
+      return
+    }
+    completionLedger.save(sessionId, { result: current, dismissed: false })
     setDismissedCompletionId(null)
     setLiveCompletion(current)
   }, [model.completion, sessionId])
@@ -214,7 +236,10 @@ export function MatrixView(props: MatrixViewProps) {
   useEffect(() => {
     if (mode !== 'review' && mode !== 'error') return
     setDismissedCompletionId(model.completion?.id ?? null)
-  }, [mode, model.completion?.id])
+    if (liveCompletion !== undefined) {
+      completionLedger.save(sessionId, { result: liveCompletion, dismissed: true })
+    }
+  }, [mode, model.completion?.id, liveCompletion, sessionId])
 
   useEffect(() => {
     if (!completionOpen) return
@@ -371,7 +396,17 @@ export function MatrixView(props: MatrixViewProps) {
         )
         : null}
       {completionView.reopenable
-        ? <CompletionReopen t={t} onReopen={() => setDismissedCompletionId(null)} />
+        ? (
+          <CompletionReopen
+            t={t}
+            onReopen={() => {
+              setDismissedCompletionId(null)
+              if (liveCompletion !== undefined) {
+                completionLedger.save(sessionId, { result: liveCompletion, dismissed: false })
+              }
+            }}
+          />
+        )
         : null}
       <CompletionPanel
         key={sessionId ?? 'none'}
@@ -379,7 +414,10 @@ export function MatrixView(props: MatrixViewProps) {
         completion={liveCompletion}
         t={t}
         onDismiss={() => {
-          if (liveCompletion !== undefined) setDismissedCompletionId(liveCompletion.id)
+          if (liveCompletion !== undefined) {
+            setDismissedCompletionId(liveCompletion.id)
+            completionLedger.save(sessionId, { result: liveCompletion, dismissed: true })
+          }
           setAnnounce('')
         }}
       />

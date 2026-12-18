@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { deriveCompletionVisibility, selectCompletion } from '../../src/shared/completion.ts'
+import { createCompletionLedger, deriveCompletionVisibility, selectCompletion } from '../../src/shared/completion.ts'
 import type { RawChatNode, RawNodeLookup } from '../../src/shared/types.ts'
 
 function lookup(nodes: Record<string, RawChatNode>): RawNodeLookup {
@@ -155,4 +155,64 @@ test('deriveCompletionVisibility hides dialog and trigger outside idle or for a 
     open: false,
     reopenable: false,
   })
+})
+
+test('selectCompletion waits for the host session to finish before reading the result', () => {
+  const nodes: Record<string, RawChatNode> = {
+    u1: { kind: 'user', visibility: 'visible', data: {} },
+    a1: assistant('final text'),
+  }
+  assert.equal(selectCompletion(['u1', 'a1'], lookup(nodes), { sessionRunning: true }), undefined)
+  assert.deepEqual(selectCompletion(['u1', 'a1'], lookup(nodes), { sessionRunning: false }), {
+    id: 'assistant:a1',
+    text: 'final text',
+  })
+})
+
+test('selectCompletion never shows interim text when the latest output is a tool call', () => {
+  const nodes: Record<string, RawChatNode> = {
+    u1: { kind: 'user', visibility: 'visible', data: {} },
+    a1: assistant('I will inspect the repository first.'),
+    t1: { kind: 'tool-call', visibility: 'visible', data: {} },
+  }
+  // The settled interim step is not the final answer: the model's latest output is a tool call.
+  assert.equal(selectCompletion(['u1', 'a1', 't1'], lookup(nodes)), undefined)
+  nodes.a2 = assistant('Final answer.')
+  assert.deepEqual(selectCompletion(['u1', 'a1', 't1', 'a2'], lookup(nodes)), {
+    id: 'assistant:a2',
+    text: 'Final answer.',
+  })
+  // A hidden tool node after the final answer is not new visible output and changes nothing.
+  nodes.t2 = { kind: 'tool-call', visibility: 'hidden', data: {} }
+  assert.deepEqual(selectCompletion(['u1', 'a1', 't1', 'a2', 't2'], lookup(nodes)), {
+    id: 'assistant:a2',
+    text: 'Final answer.',
+  })
+})
+
+test('createCompletionLedger restores the per-session result and its dismissed state', () => {
+  const ledger = createCompletionLedger()
+  const done = { id: 'assistant:a1', text: 'final' }
+  assert.equal(ledger.load('s1'), undefined)
+  ledger.save('s1', { result: done, dismissed: false })
+  assert.deepEqual(ledger.load('s1'), { result: done, dismissed: false })
+  ledger.save('s1', { result: done, dismissed: true })
+  assert.equal(ledger.load('s1')?.dismissed, true)
+  assert.equal(ledger.load('s2'), undefined)
+  ledger.clear('s1')
+  assert.equal(ledger.load('s1'), undefined)
+  ledger.save(undefined, { result: done, dismissed: false })
+  assert.equal(ledger.load(undefined)?.result.text, 'final')
+})
+
+test('createCompletionLedger evicts the oldest session and refreshes recency on load', () => {
+  const ledger = createCompletionLedger(2)
+  const result = (id: string): { id: string; text: string } => ({ id, text: id })
+  ledger.save('a', { result: result('a'), dismissed: false })
+  ledger.save('b', { result: result('b'), dismissed: false })
+  assert.equal(ledger.load('a')?.result.id, 'a')
+  ledger.save('c', { result: result('c'), dismissed: false })
+  assert.equal(ledger.load('b'), undefined)
+  assert.equal(ledger.load('a')?.result.id, 'a')
+  assert.equal(ledger.load('c')?.result.id, 'c')
 })

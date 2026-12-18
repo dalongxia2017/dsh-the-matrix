@@ -130,7 +130,12 @@ export function useMatrixModel(deps: MatrixModelDeps): MatrixModelResult {
     sessionRunning: session.running === true,
     ...(scan.retry !== undefined ? { retry: scan.retry } : {}),
   }), [order, getNode, session.running, scan.retry, chat])
-  const completion = useMemo(() => selectCompletion(order, getNode), [order, getNode, chat])
+  // Only a fully idle turn may produce a result: while the model is thinking, generating,
+  // preparing/running tools or retrying, any settled interim text is still temporary output.
+  const completion = useMemo(() => {
+    if (activity.kind !== 'idle') return undefined
+    return selectCompletion(order, getNode, { sessionRunning: session.running === true })
+  }, [order, getNode, chat, activity.kind, session.running])
   const mode = deriveMode({
     hasPendingReviews: reviewItems.length > 0,
     hasActiveError: scan.activeError !== undefined,
